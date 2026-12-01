@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linha Dev 30 dias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: treinador animado, frases curtas, sem exagero
+   IDEA: mapa de metrô — 24 estações em 4 linhas coloridas até o terminal "Minha Estante no ar"
+   PICTURE: a própria linha vertical com estações que se preenchem ao concluir o checklist
+   COLOUR and TYPE: branco, preto, vermelho/azul/âmbar/verde de linha; Figtree 800 + Figtree
+   LAYOUT: coluna única 720px; painel de progresso no topo, linha embaixo, mobile-first */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef1f5);--mute:light-dark(#5b6270,#9aa3b2);--card:light-dark(#f4f5f7,#171b22);--rule:light-dark(#e3e5ea,#262c36);
+--r:#e6261f;--b:#0a5cff;--a:#ffb400;--g:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px) 64px}
+h1{font-weight:800;font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 22px}
+.panel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 22px;align-items:center;padding:20px;border-radius:18px;background:var(--card)}
+.pct{font-weight:800;font-size:clamp(48px,14vw,84px);line-height:1}
+.pct small{font-size:.35em;color:var(--mute);font-weight:600}
+.meters{display:grid;gap:8px}
+.bar{height:12px;border-radius:6px;background:var(--rule);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;transition:width .5s}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--mute)}
+.stats b{color:var(--ink);font-size:17px}
+.next{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--rule)}
+.next p{margin:0;font-weight:600}
+button,.btn{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:0;cursor:pointer;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.msg{min-height:28px;margin:16px 0 4px;font-weight:600;font-size:18px;text-align:center}
+.line{list-style:none;margin:24px 0 0;padding:0}
+.week{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font-weight:800;font-size:20px}
+.week span{color:var(--mute);font-weight:600;font-size:15px}
+.badge{margin-left:auto;font-size:13px;font-weight:800;color:#fff;padding:4px 10px;border-radius:12px}
+.st{position:relative;padding-left:48px}
+.st::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:10px;background:var(--c)}
+.st:first-of-type::before{top:22px}
+.dot{position:absolute;left:6px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:5px solid var(--c);z-index:1}
+.done .dot{background:var(--c)}
+.done .dot::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.cur .dot{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--c)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+details{padding:8px 0 10px}
+summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:baseline;min-height:44px;padding-top:9px}
+summary::-webkit-details-marker{display:none}
+.n{font-weight:800;color:var(--mute);font-size:14px;flex:none;width:3.2em}
+.t{font-weight:600;font-size:17px}
+.done .t{color:var(--mute)}
+.p{margin-left:auto;font-size:14px;color:var(--mute);flex:none}
+.body{padding:6px 0 6px 3.2em;margin-left:10px;display:grid;gap:10px}
+.body p{margin:0}
+.body .k{font-size:13px;color:var(--mute);font-weight:800;display:block}
+.body a{color:var(--ink);text-decoration-color:var(--c);text-decoration-thickness:3px;text-underline-offset:3px}
+label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 12px;border-radius:12px;background:var(--card);cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--c)}
+.rest{position:relative;padding:10px 0 10px 48px;color:var(--mute);font-size:15px}
+.rest::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:10px;background:repeating-linear-gradient(var(--rule) 0 6px,transparent 6px 12px)}
+.end{position:relative;padding:14px 0 0 48px;font-weight:800;font-size:22px}
+.end .dot{width:36px;height:36px;left:2px;top:8px;border-color:var(--ink);background:var(--ink)}
+.end.won .dot{background:var(--g);border-color:var(--g)}
+.foot{margin-top:28px;font-size:14px;color:var(--mute)}
+.foot button{background:transparent;color:var(--mute);border:1px solid var(--rule);min-height:36px;font-size:14px}
+@media(max-width:600px){.panel{grid-template-columns:1fr}.body{padding-left:0;margin-left:0}.p{display:none}}
+@media(prefers-reduced-motion:reduce){.cur .dot{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Linha Dev: 24 estações até o seu app no ar</h1>
+<p class="sub">Conclua o checklist de cada dia para avançar uma estação. Domingos são baldeação: descanso.</p>
+<section class="panel" id="panel"></section>
+<p class="msg" id="msg" aria-live="polite"></p>
+<ol class="line" id="line"></ol>
+<p class="foot">O progresso fica salvo nesta página. <button id="reset" type="button">Zerar progresso</button></p>
+</div>
+<script id="st" type="application/json">{"d":{},"ts":0}</script>
+<script>
+{
+const TPL='<!DOCTYPE html>\n'+document.documentElement.outerHTML.replace(/<html[^>]*>/,'<html lang="pt-BR">');
+const W=[
+{c:'--r',n:'Linha Vermelha',s:'Estrutura, estilo e publicação',b:'Página no ar'},
+{c:'--b',n:'Linha Azul',s:'Layout responsivo e lógica JS',b:'Landing responsiva'},
+{c:'--a',n:'Linha Âmbar',s:'Interatividade, localStorage e APIs',b:'App com API'},
+{c:'--g',n:'Linha Verde',s:'Supabase e projeto final',b:'Full stack'}];
+const M='https://developer.mozilla.org/pt-BR/docs/',J='https://javascript.info/',S='https://supabase.com/docs/';
+const D=[
+['Primeira página HTML','Criar uma página com texto, lista, imagem e link.','MDN: Começando com HTML',M+'Learn/HTML/Introduction_to_HTML/Getting_started','Página "Sobre mim" em dia01/ com h1, parágrafos, ul, imagem e link.',['Escrevo a estrutura base de memória','Explico tag, elemento e atributo','Imagem tem alt e o link abre em nova aba']],
+['HTML semântico e formulários','Estruturar a página com tags semânticas e um formulário.','MDN: Estrutura de documento',M+'Learn/HTML/Introduction_to_HTML/Document_and_website_structure','Header, nav, 3 seções, footer e formulário de contato com label e required.',['Zero erros no validador W3C','Clicar no label foca o campo','Sei por que usar main em vez de div']],
+['Git local','Versionar um projeto com commits claros.','Learn Git Branching','https://learngitbranching.js.org/?locale=pt_BR','git init em estudos-web, 5+ commits pequenos, .gitignore e README.',['git log mostra 5+ commits claros','Explico working dir, staging e commit','Desfaço uma alteração com git restore']],
+['GitHub e GitHub Pages','Publicar a página com URL pública.','GitHub Docs: Pages','https://docs.github.com/pt/pages/quickstart','Criar o repo, conectar o remote, push e ativar Pages.',['A página abre no celular pela URL','Um push aparece online em até 2 min','Sei a diferença entre push e pull']],
+['CSS e Box Model','Estilizar com seletores, cores, fontes e espaçamentos.','MDN: O modelo de caixa',M+'Learn/CSS/Building_blocks/The_box_model','style.css externo, paleta de 3 cores, 1 Google Font, inspeção no DevTools.',['Desenho o Box Model de um elemento','Estilizo com classes, não ids','Testo um estilo no DevTools e aplico']],
+['Mini-projeto: cartão de visita','Publicar uma página pessoal completa.','MDN: Depurando CSS',M+'Learn/CSS/Building_blocks/Debugging_CSS','Repo cartao-visita com foto, bio, habilidades, links e formulário.',['URL pública e W3C sem erros','8+ commits com mensagens claras','README com print e link']],
+['Flexbox','Alinhar e distribuir elementos com Flexbox.','Flexbox Froggy','https://flexboxfroggy.com/#pt-br','Navbar, linha de 3 cards com gap e rodapé centralizado.',['Termino o Froggy sem olhar respostas','Centralizo algo em 3 linhas de CSS','Explico eixo principal e eixo cruzado']],
+['Responsividade mobile-first','Funcionar bem de 360 a 1440 px.','MDN: Design responsivo',M+'Learn/CSS/CSS_layout/Responsive_Design','Cards em 1, 2 e 3 colunas com media queries min-width.',['Nenhuma rolagem horizontal em 360 px','CSS escrito mobile-first','Conferi no meu celular']],
+['JS: variáveis e condicionais','Guardar dados e tomar decisões.','javascript.info: Variáveis',J+'variables','Calculadora de IMC, conversor de temperatura e verificador de maioridade.',['Sei quando usar const e let','Explico por que usar ===','Acho a linha do erro no console']],
+['Funções e laços','Reaproveitar lógica e repetir tarefas.','javascript.info: Funções',J+'function-basics','Scripts viram funções com return; tabuada, ehPar e FizzBuzz.',['Todas as funções usam return','Reescrevo uma função como arrow','FizzBuzz certo sem consulta']],
+['Arrays e objetos','Modelar dados com arrays de objetos.','javascript.info: Métodos de array',J+'array-methods','Array de 6 livros + map, filter, find, reduce e push.',['Uso map e filter sem for manual','Sei o que cada método retorna','Array salvo e commitado']],
+['Mini-projeto: landing Minha Estante','Landing responsiva com cards gerados por JS.','javascript.info: Buscando elementos',J+'searching-elements-dom','Repo minha-estante-landing; cards vindos do array.',['Novo objeto no array cria um card','Layout ok em 360, 768 e 1280 px','URL pública e README com print']],
+['DOM: criar e alterar','Criar, alterar e remover elementos via JS.','javascript.info: Modificando o documento',J+'modifying-document','Função renderizar(lista) com createElement e textContent.',['Explico textContent × innerHTML','renderizar() não duplica cards','Uso classList.toggle']],
+['Eventos e formulários','Reagir a cliques, digitação e envio.','javascript.info: Eventos',J+'introduction-browser-events','Formulário "Adicionar livro" + busca que filtra ao digitar.',['A página não recarrega no submit','O formulário limpa após adicionar','A busca ignora maiúsculas']],
+['CRUD com delegação','Lido, editar e excluir com um só listener.','javascript.info: Delegação de eventos',J+'event-delegation','Botões com data-id e um listener no container.',['Um único addEventListener','CRUD em memória funcionando','Excluir pede confirmação']],
+['localStorage e JSON','Manter os dados após recarregar.','javascript.info: localStorage',J+'localstorage','Funções salvar() e carregar().',['Após F5 os livros continuam','Não quebra com storage vazio','Explico por que converter para string']],
+['fetch e async/await','Buscar dados de uma API real.','javascript.info: Fetch',J+'fetch','Busca na Open Library com "Carregando…" e mensagem de erro.',['Vejo a requisição na aba Network','Sem internet, o app mostra erro','Explico o que await faz']],
+['Mini-projeto: Minha Estante local','Busca na API + coleção salva no navegador.','The Odin Project: Clean Code','https://www.theodinproject.com/lessons/foundations-clean-code','Repo minha-estante: buscar, adicionar, ler, avaliar, excluir.',['Fluxo completo ok no celular','O mesmo livro não entra duas vezes','Funções curtas (até ~25 linhas)']],
+['Supabase: tabela e select','Criar a tabela na nuvem e listar dados.','Supabase: Tables',S+'guides/database/tables','Tabela livros com RLS e listagem via supabase-js.',['Os 3 livros aparecem na página','Trato { data, error }','Explico chave primária e RLS']],
+['Create: salvar no banco','Gravar no Supabase os livros da busca.','Supabase: insert',S+'reference/javascript/insert','"Adicionar à estante" vira insert no banco.',['O livro aparece no Table Editor','Outro navegador mostra os mesmos livros','Clique duplo não duplica']],
+['Update e Delete','Completar o CRUD no banco.','Supabase: update',S+'reference/javascript/update','Lido, nota e excluir com .eq("id", id); ordenação e filtro.',['CRUD persiste no banco','Nota fora de 1–5 é rejeitada','Nenhum resto de localStorage']],
+['Login e RLS por usuário','Cada pessoa vê só a própria estante.','Supabase: Row Level Security',S+'guides/database/postgres/row-level-security','signUp, signIn, signOut + políticas auth.uid() = user_id.',['Duas contas não se enxergam','Deslogado, nada carrega','Explico a política em 2 frases']],
+['Polimento e deploy','App apresentável e configurado para a URL pública.','Supabase: Redirect URLs',S+'guides/auth/redirect-urls','Estados vazio/carregando/erro, Site URL, merge e Lighthouse.',['Lighthouse: acessibilidade ≥ 90','Tudo funciona no celular','Nenhuma chave secret no repo']],
+['Entrega do projeto final','Apresentar o projeto como portfólio.','Make a README','https://www.makeareadme.com/','README completo + roteiro de teste de ponta a ponta.',['O roteiro de teste passa sem erro','Explico a arquitetura em voz alta','Repositório fixado no perfil']]];
+const F=['Estação vencida. O trem segue.','Mais um dia de código de verdade.','Ontem você sabia menos. Isso é progresso.','Constância vence talento sem treino.','Feito é melhor que perfeito. Próxima!','Um commit por dia muda o ano inteiro.','Você está construindo algo real.'];
+let s;try{s=JSON.parse(document.getElementById('st').textContent)}catch(e){s={d:{},ts:0}}
+try{const l=JSON.parse(localStorage.getItem('linhadev')||'null');if(l&&l.ts>s.ts)s=l}catch(e){}
+s.d=s.d||{};
+let art=null,timer=null;
+if(window.claude&&claude.use)claude.use('artifact').then(a=>{art=a}).catch(()=>{});
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const isDone=i=>{const x=s.d[i];return !!(x&&x.c&&x.c.filter(Boolean).length===3)};
+function streak(){
+  const set=new Set(Object.values(s.d).map(x=>x.at).filter(Boolean));
+  const d=new Date();if(!set.has(fmt(d)))d.setDate(d.getDate()-1);
+  let n=0;for(let k=0;k<60;k++){const f=fmt(d);if(set.has(f))n++;else if(d.getDay()!==0)break;d.setDate(d.getDate()-1)}
+  return n}
+function save(){
+  s.ts=Date.now();
+  try{localStorage.setItem('linhadev',JSON.stringify(s))}catch(e){}
+  clearTimeout(timer);
+  timer=setTimeout(()=>{if(!art)return;
+    const json=JSON.stringify(s).replace(/</g,'\\u003c');
+    const html=TPL.replace(/(<script id="st" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+    art.publish(html).catch(()=>{})},2500)}
+let open=+(location.hash.match(/^#d(\d+)$/)||[])[1]||0;
+function render(){
+  const done=D.map((_,i)=>isDone(i+1));
+  const total=done.filter(Boolean).length,pct=Math.round(total/24*100);
+  const nx=done.indexOf(false)+1;
+  $('panel').innerHTML=`<div class="pct">${pct}<small>%</small></div>
+  <div class="meters"><div class="bar" role="img" aria-label="${total} de 24 estações">${W.map((w,k)=>{const c=done.slice(k*6,k*6+6).filter(Boolean).length;return `<i style="width:${c/24*100}%;background:var(${w.c})"></i>`}).join('')}</div>
+  <div class="stats"><span><b>${total}</b> de 24 estações</span><span>Sequência: <b>${streak()}</b> dia${streak()===1?'':'s'}</span><span>Faltam <b>${24-total}</b></span></div></div>
+  <div class="next">${nx?`<p>Próxima estação: Dia ${nx}, ${D[nx-1][0]}</p><button type="button" data-go="${nx}">Abrir dia ${nx}</button>`:'<p>Linha completa. Seu app está no ar.</p>'}</div>`;
+  let h='';
+  W.forEach((w,k)=>{
+    const wd=done.slice(k*6,k*6+6).every(Boolean);
+    h+=`<li class="week" style="--c:var(${w.c})">${w.n} <span>${w.s}</span>${wd?`<b class="badge" style="background:var(${w.c})">${w.b}</b>`:''}</li>`;
+    for(let j=0;j<6;j++){const i=k*6+j+1,d=D[i-1],x=s.d[i]||{c:[0,0,0]},cnt=x.c.filter(Boolean).length;
+      h+=`<li class="st ${done[i-1]?'done':''} ${i===nx?'cur':''}" style="--c:var(${w.c})"><span class="dot"></span>
+      <details data-i="${i}" ${open===i?'open':''}><summary><span class="n">Dia ${i}</span><span class="t">${d[0]}</span><span class="p">${cnt}/3</span></summary>
+      <div class="body"><p><span class="k">Objetivo</span>${d[1]}</p>
+      <p><span class="k">Teoria · 20–30 min</span><a href="${d[3]}" target="_blank" rel="noopener">${d[2]}</a></p>
+      <p><span class="k">Prática · 40–90 min</span>${d[4]}</p>
+      ${d[5].map((c,q)=>`<label><input type="checkbox" data-i="${i}" data-q="${q}" ${x.c[q]?'checked':''}>${c}</label>`).join('')}</div></details></li>`}
+    h+=k<3?`<li class="rest">Domingo: baldeação. Descanse ou reponha atrasos.</li>`:`<li class="rest">Domingo e dias 29–30: folga para atrasos e polimento.</li>`});
+  h+=`<li class="end ${total===24?'won':''}"><span class="dot"></span>Terminal: Minha Estante no ar</li>`;
+  $('line').innerHTML=h}
+$('line').addEventListener('change',e=>{
+  const t=e.target;if(t.type!=='checkbox')return;
+  const i=+t.dataset.i,q=+t.dataset.q,was=isDone(i);
+  const x=s.d[i]=s.d[i]||{c:[0,0,0]};x.c[q]=t.checked?1:0;
+  const now=isDone(i);
+  if(now&&!x.at)x.at=today();
+  if(!now)delete x.at;
+  if(now&&!was){const wk=Math.ceil(i/6),wd=D.slice((wk-1)*6,wk*6).every((_,j)=>isDone((wk-1)*6+j+1));
+    $('msg').textContent=i===24?'Linha completa! Você saiu do zero e publicou um app full stack.':wd?`${W[wk-1].n} concluída: ${W[wk-1].b}!`:F[i%F.length];
+    open=0;history.replaceState(null,'',location.pathname+location.search)}
+  render();save()});
+$('line').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;
+  if(d.open){open=+d.dataset.i;history.replaceState(null,'','#d'+open)}else if(open===+d.dataset.i){open=0}},true);
+$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;open=+b.dataset.go;render();
+  const el=document.querySelector(`details[data-i="${open}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});history.replaceState(null,'','#d'+open)});
+let armed=false;
+$('reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Toque de novo para confirmar';setTimeout(()=>{armed=false;e.target.textContent='Zerar progresso'},4000);return}
+  s={d:{},ts:0};armed=false;e.target.textContent='Zerar progresso';$('msg').textContent='Progresso zerado.';render();save()});
+const h0=new Date().getHours();
+$('msg').textContent=h0<12?'Bom dia. Uma estação por vez.':h0<18?'Boa tarde. Bora pra próxima estação.':'Boa noite. Ainda dá tempo de fechar o dia.';
+render();
+}
+</script>
+</body>
+</html>
