@@ -5,18 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha Dev 30 dias</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: treinador animado, frases curtas, sem exagero
-   IDEA: mapa de metrô — 24 estações em 4 linhas coloridas até o terminal "Minha Estante no ar"
-   PICTURE: a própria linha vertical com estações que se preenchem ao concluir o checklist
-   COLOUR and TYPE: branco, preto, vermelho/azul/âmbar/verde de linha; Figtree 800 + Figtree
-   LAYOUT: coluna única 720px; painel de progresso no topo, linha embaixo, mobile-first */
+   IDEA: mapa de metrô — 24 estações em 4 linhas coloridas; cada estação tem uma plataforma de treino (IDE)
+   PICTURE: a linha vertical com estações; na aba Praticar, o próprio editor com prévia, testes e mentor
+   COLOUR and TYPE: branco, preto, vermelho/azul/âmbar/verde de linha; Figtree 800 + Figtree; JetBrains Mono no código
+   LAYOUT: Linha em coluna de 720px; Praticar em duas colunas a partir de 1000px, empilhado no celular */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef1f5);--mute:light-dark(#5b6270,#9aa3b2);--card:light-dark(#f4f5f7,#171b22);--rule:light-dark(#e3e5ea,#262c36);
---r:#e6261f;--b:#0a5cff;--a:#ffb400;--g:#00a05a}
+--r:#e6261f;--b:#0a5cff;--a:#ffb400;--g:#00a05a;--ok:light-dark(#00804a,#3ecf8e);--bad:light-dark(#c4161c,#ff6b6b);
+--ed:#0f141b;--edk:#e6edf3;--edm:#6e7b8b;--c:var(--b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+button,.btn{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:0;cursor:pointer;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--rule)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px max(4vw,16px);background:var(--bg);border-bottom:1px solid var(--rule)}
+.brand{font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px}
+.brand i{width:14px;height:14px;border-radius:50%;border:4px solid var(--r)}
+.seg{display:flex;background:var(--card);border-radius:22px;padding:3px}
+.seg a{padding:8px 16px;border-radius:19px;color:var(--mute);font-weight:600;text-decoration:none;min-height:38px;display:flex;align-items:center}
+.seg a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.sync{margin-left:auto;font-size:13px;color:var(--mute);text-align:right}
+/* Linha */
 .wrap{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px) 64px}
 h1{font-weight:800;font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
 .sub{color:var(--mute);margin:0 0 22px}
@@ -30,16 +44,15 @@ h1{font-weight:800;font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0 0 6p
 .stats b{color:var(--ink);font-size:17px}
 .next{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--rule)}
 .next p{margin:0;font-weight:600}
-button,.btn{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:0;cursor:pointer;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center}
-button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.next div{display:flex;gap:8px;flex-wrap:wrap}
 .msg{min-height:28px;margin:16px 0 4px;font-weight:600;font-size:18px;text-align:center}
 .line{list-style:none;margin:24px 0 0;padding:0}
-.week{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font-weight:800;font-size:20px}
+.week{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font-weight:800;font-size:20px;flex-wrap:wrap}
 .week span{color:var(--mute);font-weight:600;font-size:15px}
 .badge{margin-left:auto;font-size:13px;font-weight:800;color:#fff;padding:4px 10px;border-radius:12px}
 .st{position:relative;padding-left:48px}
 .st::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:10px;background:var(--c)}
-.st:first-of-type::before{top:22px}
+.week+.st::before{top:22px}
 .dot{position:absolute;left:6px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:5px solid var(--c);z-index:1}
 .done .dot{background:var(--c)}
 .done .dot::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
@@ -51,12 +64,13 @@ summary::-webkit-details-marker{display:none}
 .n{font-weight:800;color:var(--mute);font-size:14px;flex:none;width:3.2em}
 .t{font-weight:600;font-size:17px}
 .done .t{color:var(--mute)}
-.p{margin-left:auto;font-size:14px;color:var(--mute);flex:none}
+.p{margin-left:auto;font-size:14px;color:var(--mute);flex:none;display:flex;gap:8px;align-items:center}
+.exok{font-size:12px;font-weight:800;color:var(--ok);border:1.5px solid currentColor;border-radius:10px;padding:0 7px}
 .body{padding:6px 0 6px 3.2em;margin-left:10px;display:grid;gap:10px}
 .body p{margin:0}
-.body .k{font-size:13px;color:var(--mute);font-weight:800;display:block}
+.k{font-size:13px;color:var(--mute);font-weight:800;display:block}
 .body a{color:var(--ink);text-decoration-color:var(--c);text-decoration-thickness:3px;text-underline-offset:3px}
-label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 12px;border-radius:12px;background:var(--card);cursor:pointer}
+.chk{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 12px;border-radius:12px;background:var(--card);cursor:pointer}
 input[type=checkbox]{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--c)}
 .rest{position:relative;padding:10px 0 10px 48px;color:var(--mute);font-size:15px}
 .rest::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:10px;background:repeating-linear-gradient(var(--rule) 0 6px,transparent 6px 12px)}
@@ -64,123 +78,162 @@ input[type=checkbox]{width:22px;height:22px;flex:none;margin:1px 0 0;accent-colo
 .end .dot{width:36px;height:36px;left:2px;top:8px;border-color:var(--ink);background:var(--ink)}
 .end.won .dot{background:var(--g);border-color:var(--g)}
 .foot{margin-top:28px;font-size:14px;color:var(--mute)}
-.foot button{background:transparent;color:var(--mute);border:1px solid var(--rule);min-height:36px;font-size:14px}
-@media(max-width:600px){.panel{grid-template-columns:1fr}.body{padding-left:0;margin-left:0}.p{display:none}}
+.foot button{min-height:36px;font-size:14px}
+/* Praticar */
+.pwrap{max-width:1320px;margin:0 auto;padding:16px max(3vw,12px) 64px}
+.exbar{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.exbar select{flex:1;font:600 16px Figtree,sans-serif;min-height:44px;border-radius:22px;padding:0 14px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink)}
+.exbar button{width:44px;padding:0;justify-content:center;font-size:22px}
+.pgrid{display:grid;gap:16px}
+@media(min-width:1000px){.pgrid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.col2{position:sticky;top:76px}}
+.col,.col2{display:grid;gap:14px}
+.task{border-left:10px solid var(--c);padding:4px 0 4px 16px}
+.task h2{font-size:clamp(24px,4vw,32px);line-height:1.1;margin:2px 0 8px;font-weight:800;text-wrap:balance}
+.task p{margin:0 0 10px}
+.req{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.req li{position:relative;padding-left:22px;font-size:15px}
+.req li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:50%;border:2.5px solid var(--c)}
+.status{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:800;padding:3px 10px;border-radius:12px;background:var(--card);margin-bottom:6px}
+.status.ok{color:#fff;background:var(--ok)}
+.editor{background:var(--ed);color:var(--edk);border-radius:14px;overflow:hidden;color-scheme:dark}
+.ftabs{display:flex;gap:2px;padding:6px 6px 0;background:#0a0e13}
+.ftabs button{min-height:38px;border-radius:10px 10px 0 0;background:transparent;color:var(--edm);font:600 14px 'JetBrains Mono',monospace;padding:0 14px}
+.ftabs button[aria-selected=true]{background:var(--ed);color:var(--edk)}
+.ftabs .fill{flex:1}
+.code{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);height:clamp(280px,46vh,520px)}
+.gut{margin:0;padding:12px 8px 12px 12px;text-align:right;color:var(--edm);font:14px/1.6 'JetBrains Mono',monospace;overflow:hidden;user-select:none;background:var(--ed);border-right:1px solid #1d2530}
+#ta{width:100%;height:100%;resize:none;border:0;outline:0;background:var(--ed);color:var(--edk);font:14px/1.6 'JetBrains Mono',monospace;padding:12px 14px;white-space:pre;overflow:auto;tab-size:2;caret-color:#ffb400}
+#ta:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--b)}
+.sym{display:flex;gap:4px;overflow-x:auto;padding:6px;background:#0a0e13}
+.sym button{flex:none;min-height:40px;min-width:40px;padding:0 10px;border-radius:8px;background:#1d2530;color:var(--edk);font:600 15px 'JetBrains Mono',monospace;justify-content:center}
+@media(min-width:1000px){.sym{display:none}}
+.runbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.runbar span{font-size:14px;color:var(--mute)}
+#run{background:var(--g);color:#fff}
+.out{border:1.5px solid var(--rule);border-radius:14px;overflow:hidden}
+.otabs{display:flex;gap:4px;padding:6px;background:var(--card);flex-wrap:wrap;align-items:center}
+.otabs button{min-height:36px;font-size:14px;padding:0 12px;background:transparent;color:var(--mute)}
+.otabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.otabs .w{margin-left:auto;display:flex;gap:2px}
+.otabs .w button{padding:0 8px;font-size:13px}
+.otabs .w button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.cnt{font-size:12px;background:var(--rule);border-radius:9px;padding:0 6px;color:var(--ink)}
+.frame{height:clamp(260px,40vh,460px);overflow:auto;background:#fff}
+.frame iframe{display:block;border:0;width:100%;height:100%;background:#fff;margin:0 auto}
+.pane{height:clamp(260px,40vh,460px);overflow:auto;padding:10px 12px;font:14px/1.5 'JetBrains Mono',monospace}
+.pane .empty{font-family:Figtree,sans-serif;color:var(--mute)}
+.log{padding:4px 0;border-bottom:1px solid var(--rule);white-space:pre-wrap;overflow-wrap:anywhere}
+.log.error{color:var(--bad)}.log.warn{color:light-dark(#8a5a00,#ffb400)}
+.tr{display:flex;gap:10px;padding:6px 0;font-family:Figtree,sans-serif;font-size:15px;border-bottom:1px solid var(--rule)}
+.tr b{flex:none;width:20px;text-align:center}
+.tr.ok b{color:var(--ok)}.tr.no b{color:var(--bad)}
+.tsum{font:800 18px Figtree,sans-serif;margin:2px 0 8px}
+.mentor{border-radius:14px;background:var(--card);padding:14px;display:grid;gap:10px}
+.mentor h3{margin:0;font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
+.mentor h3 i{width:12px;height:12px;border-radius:50%;background:var(--a)}
+.macts{display:flex;gap:6px;flex-wrap:wrap}
+.macts button{min-height:40px;font-size:15px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--rule)}
+.mlog{display:grid;gap:10px;max-height:min(60vh,560px);overflow:auto}
+.mlog:empty{display:none}
+.bub{padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px;overflow-wrap:anywhere}
+.bub.me{background:transparent;border:1.5px dashed var(--rule);color:var(--mute);font-weight:600}
+.bub h4{margin:10px 0 4px;font-size:16px}.bub p{margin:0 0 8px}.bub ul,.bub ol{margin:0 0 8px;padding-left:20px}
+.bub code{font:13px 'JetBrains Mono',monospace;background:var(--card);padding:1px 4px;border-radius:4px}
+.bub pre{background:var(--ed);color:var(--edk);padding:10px;border-radius:8px;overflow:auto;margin:6px 0}
+.bub pre code{background:none;padding:0;color:inherit}
+.ask{display:flex;gap:6px}
+.ask textarea{flex:1;font:16px/1.4 Figtree,sans-serif;border-radius:14px;border:1.5px solid var(--rule);padding:10px 12px;background:var(--bg);color:var(--ink);resize:vertical;min-height:46px;max-height:200px}
+.note{font-size:14px;color:var(--mute);margin:0}
+.quiz{display:grid;gap:14px}
+.qq{padding:14px;border-radius:14px;background:var(--card)}
+.qq p{margin:0 0 8px;font-weight:600}
+.qq label{display:flex;gap:10px;align-items:center;min-height:44px;padding:4px 8px;border-radius:10px;cursor:pointer}
+.qq label.right{background:light-dark(#dff5e9,#123524)}.qq label.wrong{background:light-dark(#fde3e3,#3a1618)}
+.qq input{width:20px;height:20px;accent-color:var(--c)}
+.qq .x{font-size:14px;color:var(--mute);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
+@media(max-width:600px){.panel{grid-template-columns:1fr}.body{padding-left:0;margin-left:0}.sync{display:none}.brand span{display:none}.code{grid-template-columns:minmax(0,1fr)}.gut{display:none}#ta,.gut{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.cur .dot{animation:none}.bar i{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>Linha Dev: 24 estações até o seu app no ar</h1>
-<p class="sub">Conclua o checklist de cada dia para avançar uma estação. Domingos são baldeação: descanso.</p>
-<section class="panel" id="panel"></section>
-<p class="msg" id="msg" aria-live="polite"></p>
-<ol class="line" id="line"></ol>
-<p class="foot">O progresso fica salvo nesta página. <button id="reset" type="button">Zerar progresso</button></p>
-</div>
-<script id="st" type="application/json">{"d":{},"ts":0}</script>
-<script>
-{
-const TPL='<!DOCTYPE html>\n'+document.documentElement.outerHTML.replace(/<html[^>]*>/,'<html lang="pt-BR">');
-const W=[
-{c:'--r',n:'Linha Vermelha',s:'Estrutura, estilo e publicação',b:'Página no ar'},
-{c:'--b',n:'Linha Azul',s:'Layout responsivo e lógica JS',b:'Landing responsiva'},
-{c:'--a',n:'Linha Âmbar',s:'Interatividade, localStorage e APIs',b:'App com API'},
-{c:'--g',n:'Linha Verde',s:'Supabase e projeto final',b:'Full stack'}];
-const M='https://developer.mozilla.org/pt-BR/docs/',J='https://javascript.info/',S='https://supabase.com/docs/';
-const D=[
-['Primeira página HTML','Criar uma página com texto, lista, imagem e link.','MDN: Começando com HTML',M+'Learn/HTML/Introduction_to_HTML/Getting_started','Página "Sobre mim" em dia01/ com h1, parágrafos, ul, imagem e link.',['Escrevo a estrutura base de memória','Explico tag, elemento e atributo','Imagem tem alt e o link abre em nova aba']],
-['HTML semântico e formulários','Estruturar a página com tags semânticas e um formulário.','MDN: Estrutura de documento',M+'Learn/HTML/Introduction_to_HTML/Document_and_website_structure','Header, nav, 3 seções, footer e formulário de contato com label e required.',['Zero erros no validador W3C','Clicar no label foca o campo','Sei por que usar main em vez de div']],
-['Git local','Versionar um projeto com commits claros.','Learn Git Branching','https://learngitbranching.js.org/?locale=pt_BR','git init em estudos-web, 5+ commits pequenos, .gitignore e README.',['git log mostra 5+ commits claros','Explico working dir, staging e commit','Desfaço uma alteração com git restore']],
-['GitHub e GitHub Pages','Publicar a página com URL pública.','GitHub Docs: Pages','https://docs.github.com/pt/pages/quickstart','Criar o repo, conectar o remote, push e ativar Pages.',['A página abre no celular pela URL','Um push aparece online em até 2 min','Sei a diferença entre push e pull']],
-['CSS e Box Model','Estilizar com seletores, cores, fontes e espaçamentos.','MDN: O modelo de caixa',M+'Learn/CSS/Building_blocks/The_box_model','style.css externo, paleta de 3 cores, 1 Google Font, inspeção no DevTools.',['Desenho o Box Model de um elemento','Estilizo com classes, não ids','Testo um estilo no DevTools e aplico']],
-['Mini-projeto: cartão de visita','Publicar uma página pessoal completa.','MDN: Depurando CSS',M+'Learn/CSS/Building_blocks/Debugging_CSS','Repo cartao-visita com foto, bio, habilidades, links e formulário.',['URL pública e W3C sem erros','8+ commits com mensagens claras','README com print e link']],
-['Flexbox','Alinhar e distribuir elementos com Flexbox.','Flexbox Froggy','https://flexboxfroggy.com/#pt-br','Navbar, linha de 3 cards com gap e rodapé centralizado.',['Termino o Froggy sem olhar respostas','Centralizo algo em 3 linhas de CSS','Explico eixo principal e eixo cruzado']],
-['Responsividade mobile-first','Funcionar bem de 360 a 1440 px.','MDN: Design responsivo',M+'Learn/CSS/CSS_layout/Responsive_Design','Cards em 1, 2 e 3 colunas com media queries min-width.',['Nenhuma rolagem horizontal em 360 px','CSS escrito mobile-first','Conferi no meu celular']],
-['JS: variáveis e condicionais','Guardar dados e tomar decisões.','javascript.info: Variáveis',J+'variables','Calculadora de IMC, conversor de temperatura e verificador de maioridade.',['Sei quando usar const e let','Explico por que usar ===','Acho a linha do erro no console']],
-['Funções e laços','Reaproveitar lógica e repetir tarefas.','javascript.info: Funções',J+'function-basics','Scripts viram funções com return; tabuada, ehPar e FizzBuzz.',['Todas as funções usam return','Reescrevo uma função como arrow','FizzBuzz certo sem consulta']],
-['Arrays e objetos','Modelar dados com arrays de objetos.','javascript.info: Métodos de array',J+'array-methods','Array de 6 livros + map, filter, find, reduce e push.',['Uso map e filter sem for manual','Sei o que cada método retorna','Array salvo e commitado']],
-['Mini-projeto: landing Minha Estante','Landing responsiva com cards gerados por JS.','javascript.info: Buscando elementos',J+'searching-elements-dom','Repo minha-estante-landing; cards vindos do array.',['Novo objeto no array cria um card','Layout ok em 360, 768 e 1280 px','URL pública e README com print']],
-['DOM: criar e alterar','Criar, alterar e remover elementos via JS.','javascript.info: Modificando o documento',J+'modifying-document','Função renderizar(lista) com createElement e textContent.',['Explico textContent × innerHTML','renderizar() não duplica cards','Uso classList.toggle']],
-['Eventos e formulários','Reagir a cliques, digitação e envio.','javascript.info: Eventos',J+'introduction-browser-events','Formulário "Adicionar livro" + busca que filtra ao digitar.',['A página não recarrega no submit','O formulário limpa após adicionar','A busca ignora maiúsculas']],
-['CRUD com delegação','Lido, editar e excluir com um só listener.','javascript.info: Delegação de eventos',J+'event-delegation','Botões com data-id e um listener no container.',['Um único addEventListener','CRUD em memória funcionando','Excluir pede confirmação']],
-['localStorage e JSON','Manter os dados após recarregar.','javascript.info: localStorage',J+'localstorage','Funções salvar() e carregar().',['Após F5 os livros continuam','Não quebra com storage vazio','Explico por que converter para string']],
-['fetch e async/await','Buscar dados de uma API real.','javascript.info: Fetch',J+'fetch','Busca na Open Library com "Carregando…" e mensagem de erro.',['Vejo a requisição na aba Network','Sem internet, o app mostra erro','Explico o que await faz']],
-['Mini-projeto: Minha Estante local','Busca na API + coleção salva no navegador.','The Odin Project: Clean Code','https://www.theodinproject.com/lessons/foundations-clean-code','Repo minha-estante: buscar, adicionar, ler, avaliar, excluir.',['Fluxo completo ok no celular','O mesmo livro não entra duas vezes','Funções curtas (até ~25 linhas)']],
-['Supabase: tabela e select','Criar a tabela na nuvem e listar dados.','Supabase: Tables',S+'guides/database/tables','Tabela livros com RLS e listagem via supabase-js.',['Os 3 livros aparecem na página','Trato { data, error }','Explico chave primária e RLS']],
-['Create: salvar no banco','Gravar no Supabase os livros da busca.','Supabase: insert',S+'reference/javascript/insert','"Adicionar à estante" vira insert no banco.',['O livro aparece no Table Editor','Outro navegador mostra os mesmos livros','Clique duplo não duplica']],
-['Update e Delete','Completar o CRUD no banco.','Supabase: update',S+'reference/javascript/update','Lido, nota e excluir com .eq("id", id); ordenação e filtro.',['CRUD persiste no banco','Nota fora de 1–5 é rejeitada','Nenhum resto de localStorage']],
-['Login e RLS por usuário','Cada pessoa vê só a própria estante.','Supabase: Row Level Security',S+'guides/database/postgres/row-level-security','signUp, signIn, signOut + políticas auth.uid() = user_id.',['Duas contas não se enxergam','Deslogado, nada carrega','Explico a política em 2 frases']],
-['Polimento e deploy','App apresentável e configurado para a URL pública.','Supabase: Redirect URLs',S+'guides/auth/redirect-urls','Estados vazio/carregando/erro, Site URL, merge e Lighthouse.',['Lighthouse: acessibilidade ≥ 90','Tudo funciona no celular','Nenhuma chave secret no repo']],
-['Entrega do projeto final','Apresentar o projeto como portfólio.','Make a README','https://www.makeareadme.com/','README completo + roteiro de teste de ponta a ponta.',['O roteiro de teste passa sem erro','Explico a arquitetura em voz alta','Repositório fixado no perfil']]];
-const F=['Estação vencida. O trem segue.','Mais um dia de código de verdade.','Ontem você sabia menos. Isso é progresso.','Constância vence talento sem treino.','Feito é melhor que perfeito. Próxima!','Um commit por dia muda o ano inteiro.','Você está construindo algo real.'];
-let s;try{s=JSON.parse(document.getElementById('st').textContent)}catch(e){s={d:{},ts:0}}
-try{const l=JSON.parse(localStorage.getItem('linhadev')||'null');if(l&&l.ts>s.ts)s=l}catch(e){}
-s.d=s.d||{};
-let art=null,timer=null;
-if(window.claude&&claude.use)claude.use('artifact').then(a=>{art=a}).catch(()=>{});
-const $=id=>document.getElementById(id);
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const isDone=i=>{const x=s.d[i];return !!(x&&x.c&&x.c.filter(Boolean).length===3)};
-function streak(){
-  const set=new Set(Object.values(s.d).map(x=>x.at).filter(Boolean));
-  const d=new Date();if(!set.has(fmt(d)))d.setDate(d.getDate()-1);
-  let n=0;for(let k=0;k<60;k++){const f=fmt(d);if(set.has(f))n++;else if(d.getDay()!==0)break;d.setDate(d.getDate()-1)}
-  return n}
-function save(){
-  s.ts=Date.now();
-  try{localStorage.setItem('linhadev',JSON.stringify(s))}catch(e){}
-  clearTimeout(timer);
-  timer=setTimeout(()=>{if(!art)return;
-    const json=JSON.stringify(s).replace(/</g,'\\u003c');
-    const html=TPL.replace(/(<script id="st" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
-    art.publish(html).catch(()=>{})},2500)}
-let open=+(location.hash.match(/^#d(\d+)$/)||[])[1]||0;
-function render(){
-  const done=D.map((_,i)=>isDone(i+1));
-  const total=done.filter(Boolean).length,pct=Math.round(total/24*100);
-  const nx=done.indexOf(false)+1;
-  $('panel').innerHTML=`<div class="pct">${pct}<small>%</small></div>
-  <div class="meters"><div class="bar" role="img" aria-label="${total} de 24 estações">${W.map((w,k)=>{const c=done.slice(k*6,k*6+6).filter(Boolean).length;return `<i style="width:${c/24*100}%;background:var(${w.c})"></i>`}).join('')}</div>
-  <div class="stats"><span><b>${total}</b> de 24 estações</span><span>Sequência: <b>${streak()}</b> dia${streak()===1?'':'s'}</span><span>Faltam <b>${24-total}</b></span></div></div>
-  <div class="next">${nx?`<p>Próxima estação: Dia ${nx}, ${D[nx-1][0]}</p><button type="button" data-go="${nx}">Abrir dia ${nx}</button>`:'<p>Linha completa. Seu app está no ar.</p>'}</div>`;
-  let h='';
-  W.forEach((w,k)=>{
-    const wd=done.slice(k*6,k*6+6).every(Boolean);
-    h+=`<li class="week" style="--c:var(${w.c})">${w.n} <span>${w.s}</span>${wd?`<b class="badge" style="background:var(${w.c})">${w.b}</b>`:''}</li>`;
-    for(let j=0;j<6;j++){const i=k*6+j+1,d=D[i-1],x=s.d[i]||{c:[0,0,0]},cnt=x.c.filter(Boolean).length;
-      h+=`<li class="st ${done[i-1]?'done':''} ${i===nx?'cur':''}" style="--c:var(${w.c})"><span class="dot"></span>
-      <details data-i="${i}" ${open===i?'open':''}><summary><span class="n">Dia ${i}</span><span class="t">${d[0]}</span><span class="p">${cnt}/3</span></summary>
-      <div class="body"><p><span class="k">Objetivo</span>${d[1]}</p>
-      <p><span class="k">Teoria · 20–30 min</span><a href="${d[3]}" target="_blank" rel="noopener">${d[2]}</a></p>
-      <p><span class="k">Prática · 40–90 min</span>${d[4]}</p>
-      ${d[5].map((c,q)=>`<label><input type="checkbox" data-i="${i}" data-q="${q}" ${x.c[q]?'checked':''}>${c}</label>`).join('')}</div></details></li>`}
-    h+=k<3?`<li class="rest">Domingo: baldeação. Descanse ou reponha atrasos.</li>`:`<li class="rest">Domingo e dias 29–30: folga para atrasos e polimento.</li>`});
-  h+=`<li class="end ${total===24?'won':''}"><span class="dot"></span>Terminal: Minha Estante no ar</li>`;
-  $('line').innerHTML=h}
-$('line').addEventListener('change',e=>{
-  const t=e.target;if(t.type!=='checkbox')return;
-  const i=+t.dataset.i,q=+t.dataset.q,was=isDone(i);
-  const x=s.d[i]=s.d[i]||{c:[0,0,0]};x.c[q]=t.checked?1:0;
-  const now=isDone(i);
-  if(now&&!x.at)x.at=today();
-  if(!now)delete x.at;
-  if(now&&!was){const wk=Math.ceil(i/6),wd=D.slice((wk-1)*6,wk*6).every((_,j)=>isDone((wk-1)*6+j+1));
-    $('msg').textContent=i===24?'Linha completa! Você saiu do zero e publicou um app full stack.':wd?`${W[wk-1].n} concluída: ${W[wk-1].b}!`:F[i%F.length];
-    open=0;history.replaceState(null,'',location.pathname+location.search)}
-  render();save()});
-$('line').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;
-  if(d.open){open=+d.dataset.i;history.replaceState(null,'','#d'+open)}else if(open===+d.dataset.i){open=0}},true);
-$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;open=+b.dataset.go;render();
-  const el=document.querySelector(`details[data-i="${open}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});history.replaceState(null,'','#d'+open)});
-let armed=false;
-$('reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Toque de novo para confirmar';setTimeout(()=>{armed=false;e.target.textContent='Zerar progresso'},4000);return}
-  s={d:{},ts:0};armed=false;e.target.textContent='Zerar progresso';$('msg').textContent='Progresso zerado.';render();save()});
-const h0=new Date().getHours();
-$('msg').textContent=h0<12?'Bom dia. Uma estação por vez.':h0<18?'Boa tarde. Bora pra próxima estação.':'Boa noite. Ainda dá tempo de fechar o dia.';
-render();
-}
-</script>
+<header class="top">
+  <div class="brand"><i></i><span>Linha Dev</span></div>
+  <nav class="seg" aria-label="Seções">
+    <a href="#linha" data-v="linha">Linha</a>
+    <a href="#praticar" data-v="praticar">Praticar</a>
+  </nav>
+  <span class="sync" id="sync">Salvo neste navegador</span>
+</header>
+
+<main>
+<section id="v-linha" class="wrap">
+  <h1>Linha Dev: 24 estações até o seu app no ar</h1>
+  <p class="sub">Conclua o checklist de cada dia para avançar uma estação. Em cada estação há um exercício com correção automática e um mentor.</p>
+  <section class="panel" id="panel"></section>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <ol class="line" id="line"></ol>
+  <p class="foot"><button id="reset" class="ghost" type="button">Zerar progresso</button></p>
+</section>
+
+<section id="v-praticar" class="pwrap" hidden>
+  <div class="exbar">
+    <button id="prev" class="ghost" type="button" aria-label="Exercício anterior">‹</button>
+    <select id="exsel" aria-label="Escolher exercício"></select>
+    <button id="next" class="ghost" type="button" aria-label="Próximo exercício">›</button>
+  </div>
+  <div class="pgrid">
+    <div class="col">
+      <article class="task" id="task"></article>
+      <div id="ide">
+        <div class="editor">
+          <div class="ftabs" id="ftabs" role="tablist" aria-label="Arquivos"></div>
+          <div class="code"><pre class="gut" id="gut" aria-hidden="true">1</pre><textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Editor de código"></textarea></div>
+          <div class="sym" id="sym" aria-label="Símbolos"></div>
+        </div>
+      </div>
+      <div class="runbar" id="runbar">
+        <button id="run" type="button">▶ Executar</button>
+        <button id="restore" class="ghost" type="button">Restaurar código inicial</button>
+        <span id="runmsg">Ctrl + Enter executa</span>
+      </div>
+      <div class="quiz" id="quiz" hidden></div>
+    </div>
+    <div class="col2">
+      <div class="out" id="out">
+        <div class="otabs" role="tablist" aria-label="Saída">
+          <button type="button" data-o="prev" aria-selected="true">Prévia</button>
+          <button type="button" data-o="cons" aria-selected="false">Console <span class="cnt" id="ccnt">0</span></button>
+          <button type="button" data-o="tests" aria-selected="false">Testes <span class="cnt" id="tcnt">–</span></button>
+          <div class="w" id="widths" aria-label="Largura da prévia"></div>
+        </div>
+        <div class="frame" id="o-prev"></div>
+        <div class="pane" id="o-cons" hidden><p class="empty">Nada no console ainda. Use console.log() e execute.</p></div>
+        <div class="pane" id="o-tests" hidden><p class="empty">Execute para rodar os testes automáticos.</p></div>
+      </div>
+      <section class="mentor" aria-label="Mentor">
+        <h3><i></i>Mentor</h3>
+        <p class="note" id="mnote">Peça uma revisão, uma dica ou tire dúvidas sobre o seu código.</p>
+        <div class="macts" id="macts">
+          <button type="button" data-k="review">Revisar meu código</button>
+          <button type="button" data-k="hint">Me dá uma dica</button>
+          <button type="button" data-k="explain">Explicar o erro</button>
+          <button type="button" data-k="challenge">Desafio extra</button>
+        </div>
+        <div class="mlog" id="mlog" aria-live="polite"></div>
+        <form class="ask" id="ask">
+          <textarea id="q" rows="1" placeholder="Pergunte ao mentor…" aria-label="Pergunta ao mentor"></textarea>
+          <button type="submit" id="send">Enviar</button>
+        </form>
+        <p class="note"><button type="button" class="ghost" id="mclear" style="min-height:34px;font-size:13px">Limpar conversa</button></p>
+      </section>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="data.js"></script>
+<script src="runner.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
